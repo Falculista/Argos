@@ -1,0 +1,20 @@
+// Projeto Android do Argos: um app "casca" que abre o site do Argos em tela cheia
+// (Trusted Web Activity). Toda a interface continua sendo a do site.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'Argos'
+include ':app'

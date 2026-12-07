@@ -1,0 +1,25 @@
+{
+  "name": "argos",
+  "version": "0.1.0",
+  "description": "Interface estilo terminal do Argos, hub mental de estudo (Claude API).",
+  "type": "module",
+  "private": true,
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "backup": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/backup.js",
+    "reset-password": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/reset-password.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "dompurify": "^3.2.0",
+    "express": "^5.1.0",
+    "jspdf": "2.5.2",
+    "marked": "^15.0.0"
+  }
+}

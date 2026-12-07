@@ -1,0 +1,4 @@
+// Versão do plugin Android usada pelo módulo app/.
+plugins {
+    id 'com.android.application' version '8.9.1' apply false
+}

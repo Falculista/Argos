@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmas cores do manifest.webmanifest do site. -->
+<resources>
+    <color name="barra">#0D1B1C</color>
+    <color name="fundo">#0A1314</color>
+</resources>

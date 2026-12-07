@@ -1,0 +1,68 @@
+/*
+ * Módulo do app Android do Argos.
+ *
+ * Não há código Java nosso: a tela de abertura e o "navegador sem barra"
+ * vêm da biblioteca android-browser-helper, do Google. Aqui só dizemos
+ * qual site abrir, as cores, o ícone e como assinar o app.
+ */
+import groovy.json.JsonOutput
+
+plugins {
+    id 'com.android.application'
+}
+
+// Valores de gradle.properties (podem ser trocados na linha de comando: -Pargos.host=...)
+def host = property('argos.host')
+def appId = property('argos.appId')
+
+// Declaração "este app pertence a este site". O site responde a mesma coisa
+// em /.well-known/assetlinks.json (veja server/app-links.js). Com as duas
+// pontas batendo, o Android abre o Argos sem barra de endereço.
+def assetStatements = JsonOutput.toJson([[
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target  : [namespace: 'web', site: "https://${host}"],
+]])
+
+android {
+    namespace 'app.argos.android'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId appId
+        minSdk 24
+        targetSdk 36
+        versionCode property('argos.versionCode') as int
+        versionName property('argos.versionName')
+
+        manifestPlaceholders = [host: host]
+        resValue 'string', 'launchUrl', "https://${host}/#inicio"
+        resValue 'string', 'providerAuthority', "${appId}.fileprovider"
+        // Aspas escapadas: num recurso de texto do Android, " sem barra some.
+        resValue 'string', 'assetStatements', assetStatements.replace('"', '\\"')
+    }
+
+    // Assinatura da versão de loja. A chave NUNCA vai para o repositório:
+    // o caminho e as senhas vêm de variáveis de ambiente (veja docs/LOJAS.md).
+    signingConfigs {
+        release {
+            def keystore = System.getenv('ARGOS_KEYSTORE')
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('ARGOS_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ARGOS_KEY_ALIAS') ?: 'argos'
+                keyPassword System.getenv('ARGOS_KEY_PASSWORD') ?: System.getenv('ARGOS_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            if (System.getenv('ARGOS_KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
