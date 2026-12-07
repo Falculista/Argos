@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Argos</title>
+  <!-- App instalável: ícone, cor da barra do sistema e tela cheia no celular -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d1b1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Argos">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Escolhe o layout (computador, tablet ou celular) antes de a página aparecer -->
+  <script src="/js/layout.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <!-- Logo do Argos, definida uma vez e reutilizada com <use href="#logo-argos">.
+       Duas mãos em gesto de arma (indicadores no alto, polegares embaixo)
+       formam um losango; o olho é o losango cheio no centro. -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+    <symbol id="logo-argos" viewBox="-110 -90 220 180">
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+        <path id="logo-mao" d="M-50,-20 L-17,-68 L-8,-66 L-41,-18 M-40,-8 L-44,0 L-40,8 M-41,18 L-8,62 L-17,68 L-50,20 M-56,22 L-64,30 L-94,30 L-102,22 L-102,-12 L-94,-22 L-56,-22 M-102,-2 L-76,-2 M-102,11 L-78,11"/>
+        <use href="#logo-mao" transform="scale(-1,1)"/>
+      </g>
+      <path d="M0,-11 L11,0 L0,11 L-11,0Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+  <div class="topbar">
+    <span>◇ Argos: hub mental de estudo com IA</span>
+    <span id="mode-badge" class="badge"></span>
+  </div>
+
+  <!-- Entrar e criar conta (aparece antes de tudo, para quem não entrou) -->
+  <section class="auth" id="auth-view" hidden>
+    <div class="auth-card">
+      <a class="auth-brand" href="#entrar">
+        <svg class="logo" viewBox="0 0 220 180" aria-hidden="true"><use href="#logo-argos" width="220" height="180"/></svg>
+        <span class="brand-name">ARGOS</span>
+      </a>
+      <p class="auth-tagline">◇ hub mental · o olho que estuda com você</p>
+
+      <nav class="auth-tabs" aria-label="Entrar ou criar conta">
+        <a href="#entrar" data-auth-tab="login">Entrar</a>
+        <a href="#cadastro" data-auth-tab="register">Criar conta</a>
+      </nav>
+
+      <form class="auth-form" id="login-form" novalidate>
+        <label class="field">
+                <span class="field-label">E-mail</span>
+                <input type="email" name="email" autocomplete="email" required maxlength="254">
+                <span class="field-error" data-error-for="email"></span>
+              </label>
+        <label class="field">
+                <span class="field-label">Senha</span>
+                <input type="password" name="password" autocomplete="current-password" required maxlength="200">
+                <span class="field-error" data-error-for="password"></span>
+              </label>
+        <p class="form-message" data-role="message" role="alert"></p>
+        <button type="submit" class="chip primary wide">Entrar</button>
+      </form>
+
+      <form class="auth-form" id="register-form" novalidate hidden>
+        <label class="field">
+                <span class="field-label">Nome</span>
+                <input type="text" name="name" autocomplete="name" required maxlength="80">
+                <span class="field-error" data-error-for="name"></span>
+              </label>
+        <label class="field">
+                <span class="field-label">E-mail</span>
+                <input type="email" name="email" autocomplete="email" required maxlength="254">
+                <span class="field-error" data-error-for="email"></span>
+              </label>
+        <label class="field">
+                <span class="field-label">Senha</span>
+                <input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="200">
+                <span class="field-hint">Pelo menos 8 caracteres. Uma frase longa é mais segura que uma palavra difícil.</span><span class="field-error" data-error-for="password"></span>
+              </label>
+        <div class="invite-field" hidden>
+          <label class="field">
+                <span class="field-label">Código de convite</span>
+                <input type="text" name="inviteCode" autocomplete="off" maxlength="100">
+                <span class="field-error" data-error-for="inviteCode"></span>
+              </label>
+        </div>
+        <p class="form-message" data-role="message" role="alert"></p>
+        <button type="submit" class="chip primary wide">Criar conta</button>
+      </form>
+
+      <p class="auth-closed" id="register-closed" hidden>
+        O cadastro de novas contas está fechado no momento. Fale com quem administra o Argos para receber um convite.
+      </p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- Barra lateral esquerda: marca e menu de agentes -->
+    <aside class="sidebar">
+      <!-- só no celular: abre o menu em gaveta (#sidebar-menu) -->
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Abrir menu">
+        <span class="menu-toggle-bars" aria-hidden="true"></span>
+      </button>
+      <a class="brand" href="#inicio">
+        <!-- Logo: duas mãos em gesto de arma formam um losango, com o olho no centro -->
+        <svg class="logo" viewBox="0 0 220 180" aria-hidden="true"><use href="#logo-argos" width="220" height="180"/></svg>
+        <span class="brand-name">ARGOS</span>
+      </a>
+      <!-- No computador é só a coluna da barra lateral; no celular vira a gaveta do menu. -->
+      <div class="sidebar-menu" id="sidebar-menu">
+      <div class="menu-head">
+        <span class="menu-title">›_ MENU</span>
+        <button type="button" class="menu-close" id="menu-close" aria-label="Fechar menu">✕</button>
+      </div>
+      <nav>
+        <ul class="agent-menu">
+          <li><a class="nav-link" id="nav-home" href="#inicio">INÍCIO</a></li>
+          <li><a class="nav-link" href="#jornal">JORNAL</a></li>
+          <li><a class="nav-link" href="#notas">NOTAS</a></li>
+          <li><a class="nav-link" href="#arquivos">ARQUIVOS</a></li>
+          <li><a class="nav-link" href="#materiais">MATERIAIS</a></li>
+          <li class="nav-profile"><a class="nav-link" href="#perfil">PERFIL</a></li>
+          <li class="nav-settings"><a class="nav-link" href="#configuracoes">CONFIGURAÇÕES</a></li>
+        </ul>
+        <div class="nav-label">Agentes</div>
+        <ul id="agent-menu" class="agent-menu"></ul>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="user-chip" id="user-chip" href="#perfil" title="Meu perfil">
+          <span class="avatar small" id="user-chip-avatar" aria-hidden="true"></span>
+          <span class="user-chip-text">
+            <span class="user-chip-name" id="user-chip-name"></span>
+            <span class="user-chip-sub">ver perfil</span>
+          </span>
+        </a>
+        <div class="nav-label">Sistema</div>
+        <div>Servidor: <strong id="server-status">conectando…</strong></div>
+        <div>Modo: <strong id="mode-status">…</strong></div>
+      </div>
+      </div>
+    </aside>
+    <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+
+    <!-- Área central: tela inicial (hub), notas ou terminal de um agente -->
+    <main class="main">
+      <header class="main-header">
+        <h1 id="page-title">Início</h1>
+        <span class="header-tools">
+          <span class="connection-badge" id="connection-badge" hidden>offline · salvo neste aparelho</span>
+          <button type="button" class="chip update-button" id="update-button" hidden>↻ nova versão</button>
+          <button type="button" class="chip panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="false" hidden>conversas</button>
+          <a class="header-settings" href="#configuracoes" aria-label="Configurações" title="Configurações">⚙</a>
+          <a class="header-avatar" href="#perfil" aria-label="Meu perfil"><span class="avatar small" id="header-avatar" aria-hidden="true"></span></a>
+        </span>
+      </header>
+
+      <!-- Tela inicial: o "hub mental", com atalhos para cada parte do app -->
+      <section class="terminal" id="home-view" hidden>
+        <div class="terminal-scroll home">
+          <svg class="logo logo-hero" viewBox="0 0 220 180" aria-hidden="true"><use href="#logo-argos" width="220" height="180"/></svg>
+          <pre class="banner" aria-label="Argos"></pre>
+          <p class="tagline">◇ hub mental · o olho que estuda com você</p>
+
+          <p class="home-intro">
+            <span class="who" data-user-label>você ›</span> abrir
+            <span class="dim">(clique, ou tecle o número)</span>
+          </p>
+          <ul class="home-menu" id="home-menu"></ul>
+
+          <!-- Aparece quando o navegador permite instalar o Argos como app -->
+          <div class="install-box" id="install-box" hidden>
+            <span class="who">◇ celular</span>
+            <span id="install-text">Instale o Argos na tela inicial: abre como app, em tela cheia, e funciona sem internet.</span>
+            <button type="button" class="chip primary" id="install-button" hidden>Instalar o Argos</button>
+          </div>
+
+          <p class="statusline">— escolha um destino para começar</p>
+        </div>
+      </section>
+
+      <!-- Notas: cofre estilo Obsidian (a lógica fica em js/notes/) -->
+      <section class="notes" id="notes-view" hidden>
+        <!-- Coluna esquerda: arquivos, busca e tags -->
+        <aside class="notes-side" id="notes-side">
+          <div class="notes-tabs" role="tablist">
+            <button type="button" role="tab" data-tab="files" aria-selected="true">Arquivos</button>
+            <button type="button" role="tab" data-tab="search" aria-selected="false">Busca</button>
+            <button type="button" role="tab" data-tab="tags" aria-selected="false">Tags</button>
+          </div>
+
+          <div class="notes-pane" data-pane="files">
+            <div class="pane-actions">
+              <button type="button" class="chip" id="notes-new-note" title="Nova nota (Alt+N)">＋ nota</button>
+              <button type="button" class="chip" id="notes-new-folder">＋ pasta</button>
+              <button type="button" class="chip icon" id="notes-collapse" title="Recolher todas as pastas" aria-label="Recolher todas as pastas">⊟</button>
+            </div>
+            <!-- Onde o "＋ nota" vai criar: a pasta selecionada (ou a da nota aberta) -->
+            <p class="tree-target" id="notes-tree-target" aria-live="polite"></p>
+            <div class="tree-scroll" id="notes-tree-zone">
+              <ul class="tree" id="notes-tree" role="tree" aria-label="Pastas e notas"></ul>
+            </div>
+          </div>
+
+          <div class="notes-pane" data-pane="search" hidden>
+            <input type="search" class="notes-search" id="notes-search" placeholder='buscar… "frase" tag:nome' autocomplete="off" aria-label="Buscar nas notas">
+            <div class="pane-meta" id="notes-search-meta"></div>
+            <ul class="result-list" id="notes-results"></ul>
+          </div>
+
+          <div class="notes-pane" data-pane="tags" hidden>
+            <div class="pane-meta" id="notes-tags-meta"></div>
+            <ul class="tag-list" id="notes-tags"></ul>
+          </div>
+        </aside>
+
+        <!-- Centro: a nota aberta -->
+        <div class="notes-main">
+          <div class="note-toolbar">
+            <button type="button" class="tool narrow-only" id="notes-toggle-side" aria-label="Mostrar arquivos">☰</button>
+            <button type="button" class="tool" id="notes-back" title="Voltar" aria-label="Voltar">‹</button>
+            <button type="button" class="tool" id="notes-forward" title="Avançar" aria-label="Avançar">›</button>
+            <span class="note-path" id="note-path"></span>
+            <div class="mode-switch" role="group" aria-label="Modo de exibição">
+              <button type="button" data-mode="edit">Editar</button>
+              <button type="button" data-mode="split" class="wide-only">Dividir</button>
+              <button type="button" data-mode="read">Ler</button>
+            </div>
+            <button type="button" class="tool narrow-info" id="notes-toggle-info" aria-label="Mostrar links e tags">⧉</button>
+          </div>
+
+          <div class="note-empty" id="note-empty" hidden>
+            <svg class="logo" viewBox="0 0 220 180" aria-hidden="true"><use href="#logo-argos" width="220" height="180"/></svg>
+            <p>Nenhuma nota aberta.</p>
+            <button type="button" class="chip" id="notes-empty-new">＋ Criar uma nota</button>
+          </div>
+
+          <div class="note-body" id="note-body" hidden>
+            <input type="text" class="note-title" id="note-title" autocomplete="off" spellcheck="false" aria-label="Título da nota">
+            <div class="note-title-error" id="note-title-error" role="alert" hidden></div>
+            <div class="note-panes" id="note-panes">
+              <textarea class="note-editor" id="note-editor" aria-label="Texto da nota (Markdown)" placeholder="Escreva em Markdown. Use [[ para ligar a outra nota e # para tags."></textarea>
+              <article class="note-preview markdown" id="note-preview"></article>
+            </div>
+            <ul class="suggest" id="note-suggest" role="listbox" hidden></ul>
+          </div>
+
+          <div class="note-status" id="note-status" aria-live="polite"></div>
+        </div>
+
+        <!-- Coluna direita: links e tags da nota aberta -->
+        <aside class="notes-info" id="notes-info">
+          <section>
+            <h3>Links para esta nota <span class="count" id="notes-backlinks-count"></span></h3>
+            <ul class="info-list" id="notes-backlinks"></ul>
+          </section>
+          <section>
+            <h3>Links desta nota</h3>
+            <ul class="info-list" id="notes-outgoing"></ul>
+          </section>
+          <section>
+            <h3>Tags</h3>
+            <div class="tag-chips" id="notes-note-tags"></div>
+          </section>
+        </aside>
+
+        <div class="notes-menu" id="notes-menu" role="menu" hidden></div>
+
+      </section>
+
+      <!-- Perfil: informações, foto e segurança da conta (a lógica fica em js/profile.js) -->
+      <section class="profile" id="profile-view" hidden>
+        <div class="profile-scroll">
+          <header class="profile-hero">
+            <div class="avatar-frame">
+              <span class="avatar large" id="profile-avatar" aria-hidden="true"></span>
+            </div>
+            <div class="profile-hero-text">
+              <h2 id="profile-name-display"></h2>
+              <p class="profile-headline" id="profile-headline-display"></p>
+              <p class="profile-since" id="profile-since"></p>
+              <div class="profile-photo-actions">
+                <button type="button" class="chip" id="profile-photo-pick">Trocar foto</button>
+                <button type="button" class="chip" id="profile-photo-remove">Remover foto</button>
+                <input type="file" id="profile-photo-input" accept="image/png,image/jpeg,image/webp" hidden>
+              </div>
+              <p class="form-message" id="profile-photo-message" role="status"></p>
+            </div>
+          </header>
+
+          <form class="card" id="profile-form" novalidate>
+            <h3>Informações</h3>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">Nome</span>
+                <input type="text" name="name" autocomplete="name" required maxlength="80">
+                <span class="field-error" data-error-for="name"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Cargo ou ocupação</span>
+                <input type="text" name="headline" maxlength="100" placeholder="ex.: Estudante de física">
+                <span class="field-error" data-error-for="headline"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Instituição</span>
+                <input type="text" name="institution" autocomplete="organization" maxlength="120">
+                <span class="field-error" data-error-for="institution"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Área de estudo</span>
+                <input type="text" name="field" maxlength="100" placeholder="ex.: Física, matemática e neurociência">
+                <span class="field-error" data-error-for="field"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Cidade</span>
+                <input type="text" name="location" maxlength="80">
+                <span class="field-error" data-error-for="location"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Site</span>
+                <input type="url" name="website" autocomplete="url" maxlength="300" placeholder="seusite.com">
+                <span class="field-error" data-error-for="website"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Currículo Lattes</span>
+                <input type="url" name="lattes" maxlength="300" placeholder="http://lattes.cnpq.br/...">
+                <span class="field-error" data-error-for="lattes"></span>
+              </label>
+              <label class="field">
+                <span class="field-label">ORCID</span>
+                <input type="text" name="orcid" maxlength="60" placeholder="0000-0000-0000-0000">
+                <span class="field-error" data-error-for="orcid"></span>
+              </label>
+              <label class="field full">
+                <span class="field-label">Sobre você <span class="counter" id="profile-bio-counter"></span></span>
+                <textarea name="bio" rows="4" maxlength="600" placeholder="Seus interesses de estudo, linhas de pesquisa, o que está lendo..."></textarea>
+                <span class="field-error" data-error-for="bio"></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <p class="form-message" data-role="message" role="status"></p>
+              <button type="submit" class="chip primary" data-role="submit">Salvar alterações</button>
+            </div>
+          </form>
+
+          <section class="card" aria-labelledby="security-title">
+            <h3 id="security-title">Conta e segurança</h3>
+
+            <form class="subform" id="email-form" novalidate>
+              <h4>E-mail de acesso</h4>
+              <p class="dim">Atual: <strong id="profile-email"></strong></p>
+              <div class="form-grid">
+                <label class="field">
+                <span class="field-label">Novo e-mail</span>
+                <input type="email" name="email" autocomplete="email" required maxlength="254">
+                <span class="field-error" data-error-for="email"></span>
+              </label>
+                <label class="field">
+                <span class="field-label">Senha atual</span>
+                <input type="password" name="password" autocomplete="current-password" required maxlength="200">
+                <span class="field-error" data-error-for="password"></span>
+              </label>
+              </div>
+              <div class="form-actions">
+                <p class="form-message" data-role="message" role="status"></p>
+                <button type="submit" class="chip" data-role="submit">Trocar e-mail</button>
+              </div>
+            </form>
+
+            <form class="subform" id="password-form" novalidate>
+              <h4>Senha</h4>
+              <input type="email" name="username" autocomplete="username" hidden>
+              <div class="form-grid three">
+                <label class="field">
+                <span class="field-label">Senha atual</span>
+                <input type="password" name="currentPassword" autocomplete="current-password" required maxlength="200">
+                <span class="field-error" data-error-for="currentPassword"></span>
+              </label>
+                <label class="field">
+                <span class="field-label">Nova senha</span>
+                <input type="password" name="newPassword" autocomplete="new-password" required minlength="8" maxlength="200">
+                <span class="field-error" data-error-for="newPassword"></span>
+              </label>
+                <label class="field">
+                <span class="field-label">Repita a nova senha</span>
+                <input type="password" name="confirmPassword" autocomplete="new-password" required maxlength="200">
+                <span class="field-error" data-error-for="confirmPassword"></span>
+              </label>
+              </div>
+              <div class="form-actions">
+                <p class="form-message" data-role="message" role="status"></p>
+                <button type="submit" class="chip" data-role="submit">Trocar senha</button>
+              </div>
+            </form>
+
+            <div class="subform">
+              <h4>Aparelhos conectados</h4>
+              <p class="dim" id="profile-sessions"></p>
+              <div class="button-row">
+                <button type="button" class="chip" id="logout-here">Sair deste aparelho</button>
+                <button type="button" class="chip" id="logout-all">Sair de todos os aparelhos</button>
+              </div>
+            </div>
+
+            <div class="subform danger-zone">
+              <h4>Apagar conta</h4>
+              <p class="dim">Apaga para sempre o seu perfil, todas as notas e todas as conversas. Não dá para desfazer.</p>
+              <button type="button" class="chip danger" id="delete-account">Apagar minha conta</button>
+            </div>
+          </section>
+
+          <section class="card muted" aria-labelledby="prefs-title">
+            <h3 id="prefs-title">Preferências <span class="soon">em breve</span></h3>
+            <p class="dim">Aqui vão ficar as suas escolhas: tema, idioma, agentes favoritos e avisos. Elas serão guardadas na conta e valerão em todos os aparelhos.</p>
+          </section>
+
+          <p class="dim profile-legal"><a href="/privacidade.html">Política de privacidade</a></p>
+        </div>
+      </section>
+
+      <!-- Arquivos: pastas com artigos, livros, materiais e textos salvos (js/library/files-view.js) -->
+      <section class="library" id="files-view" hidden>
+        <div class="library-toolbar">
+          <nav class="crumbs" data-role="crumbs" aria-label="Pasta atual"></nav>
+          <span class="library-tools">
+            <button type="button" class="chip" data-action="new-folder">＋ Pasta</button>
+            <button type="button" class="chip" data-action="new-text">＋ Texto</button>
+            <button type="button" class="chip" data-action="upload">Enviar .txt/.md</button>
+            <input type="file" data-role="upload" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple hidden>
+          </span>
+        </div>
+        <p class="library-message" data-role="message" role="status"></p>
+        <div class="library-body">
+          <ul class="file-list" data-role="list"></ul>
+          <aside class="file-detail" data-role="detail" hidden></aside>
+        </div>
+      </section>
+
+      <!-- Materiais: resumo de livros, livros por assunto, PDFs e cursos gratuitos (js/library/materials-view.js) -->
+      <section class="library" id="materials-view" hidden>
+        <div class="library-scroll" data-role="body"></div>
+      </section>
+
+      <!-- Jornal: a edição diária de ciência, com capa, seções e PDF (js/newspaper/) -->
+      <section class="jornal" id="jornal-view" data-paper="claro" hidden>
+        <div class="jornal-scroll" data-role="scroll">
+          <!-- no computador a barra fica presa no alto; no celular ela sobe junto com o jornal -->
+          <div class="jornal-bar">
+            <label class="jornal-editions">
+              <span class="dim">edição</span>
+              <select data-role="editions" aria-label="Escolher a edição"></select>
+            </label>
+            <span class="jornal-tools">
+              <button type="button" class="chip" data-action="paper">☾ papel escuro</button>
+              <button type="button" class="chip primary" data-action="pdf">⇩ Baixar PDF</button>
+            </span>
+            <nav class="jornal-pages" data-role="pages" aria-label="Seções do jornal"></nav>
+          </div>
+          <p class="jornal-status" data-role="status" role="status"></p>
+          <article class="paper" data-role="paper"></article>
+        </div>
+      </section>
+
+      <!-- Configurações: tema e versão de celular (js/settings.js e js/layout.js) -->
+      <section class="library" id="settings-view" hidden>
+        <div class="library-scroll settings" data-role="body"></div>
+      </section>
+
+      <!-- Terminal de conversa com o agente escolhido -->
+      <section class="terminal" id="chat-view" hidden>
+        <div class="terminal-scroll" id="terminal-scroll">
+          <pre class="banner" aria-label="Argos"></pre>
+          <p class="tagline">◇ laboratório de estudo · pense como um cientista</p>
+
+          <div class="info-box">
+            <div class="info-left">
+              <svg class="logo logo-info" viewBox="0 0 220 180" aria-hidden="true"><use href="#logo-argos" width="220" height="180"/></svg>
+              <div class="dim"><span id="info-model">…</span> · Anthropic</div>
+              <div class="dim">Sessão: <span id="info-session">…</span></div>
+            </div>
+            <div class="info-right">
+              <div class="info-title">Argos v0.1.0</div>
+              <div class="info-heading">▸ Agente ativo</div>
+              <div id="info-agent-name"></div>
+              <div id="info-agent-description" class="dim"></div>
+              <div class="info-heading">▸ Comandos</div>
+              <div><span class="cmd">/nova</span> nova conversa</div>
+              <div><span class="cmd">/clear</span> limpa a tela</div>
+              <div><span class="cmd">/new</span> 10 artigos novos (aba Artigos)</div>
+              <div><span class="cmd">/copiar</span> copia a última resposta</div>
+              <div><span class="cmd">/ajuda</span> mostra os comandos</div>
+              <div><span class="cmd">Esc</span> interrompe a resposta</div>
+            </div>
+          </div>
+
+          <!-- Só no agente de artigos: buscar artigos por tema ou estudar um artigo salvo em Arquivos -->
+          <div class="research-bar" id="research-bar" hidden>
+            <div class="research-head">
+              <span class="who">◇ pesquisar artigos</span>
+              <span class="dim">marque áreas e tópicos (ou digite um tema): o Argos busca os mais recentes e avalia a qualidade; "Novos das últimas 24 h" (ou /new) traz 10 artigos de hoje</span>
+            </div>
+            <div class="topic-chips" id="research-topics"></div>
+            <form class="research-row" id="research-form">
+              <input id="research-topic" maxlength="300" autocomplete="off" placeholder="tema (opcional se marcou tópicos)" aria-label="Tema da busca">
+              <button type="submit" class="chip primary" id="research-go">Buscar</button>
+              <button type="button" class="chip" id="research-new" title="Mesmo que digitar /new">Novos das últimas 24 h</button>
+              <button type="button" class="chip" id="research-saved">Estudar artigo salvo…</button>
+            </form>
+            <div class="research-results" id="research-results" aria-live="polite"></div>
+            <!-- Lotes do /new: 10 artigos novos das últimas 24 h, sobre as áreas marcadas (ou todas) -->
+            <div class="new-lots" id="new-lots" hidden>
+              <span class="dim">lotes do /new:</span>
+              <span class="topic-chips" id="report-list"></span>
+            </div>
+          </div>
+
+          <div id="transcript" class="transcript" aria-live="polite"></div>
+
+          <div class="statusline" id="statusline"></div>
+          <form class="prompt" id="prompt-form">
+            <label for="prompt-input" class="prompt-label" data-user-label>você ›</label>
+            <textarea id="prompt-input" rows="1" autocomplete="off" spellcheck="false"></textarea>
+          </form>
+        </div>
+
+        <button type="button" class="copy-button" id="copy-last">⧉ copiar última resposta</button>
+      </section>
+    </main>
+
+    <!-- Painel direito: modelo e sessões -->
+    <aside class="panel" id="panel">
+      <button type="button" class="panel-close" id="panel-close" aria-label="Fechar conversas">✕</button>
+      <div class="model-box">
+        <label for="model-select" class="nav-label">Modelo</label>
+        <div class="model-row">
+          <select id="model-select"></select>
+          <span class="live" id="live-badge">live</span>
+        </div>
+      </div>
+
+      <button type="button" class="quick-action" id="quick-action" hidden></button>
+
+      <div class="nav-label">Sessões</div>
+      <button type="button" class="new-chat" id="new-chat">＋ Nova conversa</button>
+      <ul id="session-list" class="session-list"></ul>
+    </aside>
+    <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+  </div>
+
+  <!-- Janela de diálogo compartilhada (notas e perfil), controlada por js/dialogs.js -->
+  <dialog class="app-dialog" id="app-dialog">
+    <form>
+      <h2 data-role="title"></h2>
+      <p data-role="message"></p>
+      <label class="dialog-field" data-role="field">
+        <span data-role="label"></span>
+        <input type="text" data-role="input" autocomplete="off" spellcheck="false">
+        <select data-role="select"></select>
+      </label>
+      <p class="dialog-error" data-role="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="chip" data-role="cancel">Cancelar</button>
+        <button type="submit" class="chip primary" data-role="ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
